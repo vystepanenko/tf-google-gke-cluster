@@ -56,10 +56,10 @@ output "kubeconfig" {
 
 |       Name       |            Description           |  Type  |     Default     | Required |
 |:----------------:|:--------------------------------:|:------:|:---------------:|:--------:|
-| GOOGLE_PROJECT   | GCP project name                 | string | no              |    no    |
+| GOOGLE_PROJECT   | GCP project name                 | string | —               |    yes   |
 | GOOGLE_REGION    | GCP region name                  | string | "us-central1-c" |    no    |
-| GKE_MACHINE_TYPE | GKE node machine type            | string | "g1-small"      |    no    |
-| GKE_NUM_NODES    | Number of nodes in the node pool | number | 2               |    no    |
+| GKE_MACHINE_TYPE | GKE node machine type            | string | "e2-medium"     |    no    |
+| GKE_NUM_NODES    | Number of nodes in the node pool | number | 3               |    no    |
 
 ## Outputs
 kubeconfig - Generated Kubernetes configuration file
@@ -68,6 +68,30 @@ kubeconfig - Generated Kubernetes configuration file
 This module requires Terraform 0.12 or later, and the following provider:
 
 hashicorp/google 4.52.0
+
+## Cost estimation (Infracost)
+
+Every pull request gets a cost estimate from [Infracost](https://www.infracost.io/docs/).
+The workflow `.github/workflows/infracost.yml` checks out the base branch and the PR branch,
+compares the monthly cost of both and posts (or updates) a comment on the PR with the difference.
+
+Setup:
+
+1. Create a CLI v2 token in the Infracost dashboard (Organization settings → CLI tokens).
+2. Save it as the repository secret `INFRACOST_CLI_AUTHENTICATION_TOKEN`:
+
+   ```sh
+   gh secret set INFRACOST_CLI_AUTHENTICATION_TOKEN
+   ```
+
+The workflow needs no cloud credentials: Infracost reads the Terraform code, not the plan.
+
+Local estimate with the [Infracost CLI](https://www.infracost.io/docs/#quick-start):
+
+```sh
+infracost auth login
+infracost breakdown --path . --terraform-var GOOGLE_PROJECT=<project-id>
+```
 
 ## License
 This module is licensed under the MIT License. See the LICENSE file for details.
