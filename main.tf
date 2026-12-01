@@ -13,10 +13,9 @@ resource "google_container_cluster" "this" {
   # Location (region) for the cluster
   location = var.GOOGLE_REGION
 
-  # Set initial node count (required, but will remove default pool)
-  initial_node_count       = 1
-  # Remove default node pool to use custom node pools instead
-  remove_default_node_pool = true
+  # No default node pool: nodes come from the custom node pool below
+  # (needs GKE 1.36.4-gke.1469000+; replaces remove_default_node_pool)
+  initial_node_count = 0
 
   # The provider defaults to true, which makes terraform destroy fail on the cluster
   deletion_protection = false
@@ -24,13 +23,6 @@ resource "google_container_cluster" "this" {
   # Workload Identity configuration for GKE
   workload_identity_config {
     workload_pool = "${var.GOOGLE_PROJECT}.svc.id.goog"
-  }
-
-  # Node configuration for metadata
-  node_config {
-    workload_metadata_config {
-      mode = "GKE_METADATA"
-    }
   }
 }
 
@@ -51,6 +43,11 @@ resource "google_container_node_pool" "this" {
   node_config {
     # Machine type for the nodes
     machine_type = var.GKE_MACHINE_TYPE
+
+    # Expose the GKE metadata server to pods (Workload Identity)
+    workload_metadata_config {
+      mode = "GKE_METADATA"
+    }
   }
 }
 
