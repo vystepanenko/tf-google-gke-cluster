@@ -1,0 +1,15 @@
+# Terraform working directory and state
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Saved plans and local variable files
+*.tfplan
+tfplan*
+*.tfvars
+*.tfvars.json
+
+# Local Infracost output
+infracost*.json
